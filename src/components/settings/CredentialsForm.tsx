@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { apiFetch } from "@/lib/api-fetch";
 
 export default function CredentialsForm() {
     const [webhookSecret, setWebhookSecret] = useState("");
@@ -23,7 +24,7 @@ export default function CredentialsForm() {
     };
 
     const fetchWebhookSecret = async () => {
-        const res = await fetch("/api/settings/webook");
+        const res = await apiFetch("/api/settings/webook");
         const data = await res.json();
         setWebhookSecret(data.secret);
         setPublicUrl(data.publicUrl);
@@ -33,7 +34,7 @@ export default function CredentialsForm() {
     const saveWebhookSecret = async () => {
         setSavingSecret(true);
         try {
-            await fetch("/api/settings/webook", {
+            await apiFetch("/api/settings/webook", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ secret: webhookSecret, publicUrl, timezone }),
@@ -50,7 +51,7 @@ export default function CredentialsForm() {
         setSavingAuth(true);
         setAuthError("");
         try {
-            const res = await fetch("/api/auth/update", {
+            const res = await apiFetch("/api/auth/update", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(authForm),

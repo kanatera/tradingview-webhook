@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { READ_TOKEN_KEY, generateToken } from "@/lib/auth";
 
-// Read-only token for external dashboards (e.g. Homepage). Accepted only on
-// GET /api/messages via the X-API-Key header; see src/middleware.ts.
+// Read-only token for external dashboards and devices (Homepage, the Pi ticker). Accepted
+// only on GET /api/messages and GET /api/messages/stream via the X-API-Key header; see src/middleware.ts.
 
 export async function GET() {
     const setting = await prisma.appSetting.findUnique({ where: { key: READ_TOKEN_KEY } });

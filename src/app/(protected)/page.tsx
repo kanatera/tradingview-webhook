@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { apiFetch } from "@/lib/api-fetch";
 
 interface Message {
     id: string;
@@ -52,7 +53,8 @@ export default function Dashboard() {
 
     const fetchMessages = useCallback(async (page: number) => {
         try {
-            const res = await fetch(`/api/messages?page=${page}&limit=20`);
+            const res = await apiFetch(`/api/messages?page=${page}&limit=20`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setMessages(data.messages);
             setPagination(data.pagination);
@@ -64,7 +66,7 @@ export default function Dashboard() {
     }, []);
     const fetchWebhookSecret = useCallback(async () => {
         try {
-            const res = await fetch("/api/settings/webook");
+            const res = await apiFetch("/api/settings/webook");
             if (res.ok) {
                 const data = await res.json();
                 if (data.secret) setWebhookSecret(data.secret);

@@ -10,7 +10,7 @@ import {
 
 // Default-deny for every /api route: a valid session cookie is required unless the
 // route is on the public allowlist (webhook, health, login/logout) or accepts the
-// read-only Homepage token. Runs on the Node.js runtime so it can query Prisma.
+// read-only token. Runs on the Node.js runtime so it can query Prisma.
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 

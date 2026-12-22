@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { apiFetch } from "@/lib/api-fetch";
 
 export default function ApiTokenManager() {
     const [token, setToken] = useState("");
@@ -8,7 +9,7 @@ export default function ApiTokenManager() {
     const [copied, setCopied] = useState(false);
 
     const fetchToken = async () => {
-        const res = await fetch("/api/settings/api-token");
+        const res = await apiFetch("/api/settings/api-token");
         if (res.ok) {
             const data = await res.json();
             setToken(data.token);
@@ -19,7 +20,7 @@ export default function ApiTokenManager() {
         if (token && !confirm("Generate a new token? The current one stops working immediately.")) return;
         setBusy(true);
         try {
-            const res = await fetch("/api/settings/api-token", { method: "POST" });
+            const res = await apiFetch("/api/settings/api-token", { method: "POST" });
             if (res.ok) {
                 const data = await res.json();
                 setToken(data.token);
@@ -33,7 +34,7 @@ export default function ApiTokenManager() {
         if (!confirm("Revoke the token? Dashboards using it will stop working.")) return;
         setBusy(true);
         try {
-            await fetch("/api/settings/api-token", { method: "DELETE" });
+            await apiFetch("/api/settings/api-token", { method: "DELETE" });
             setToken("");
         } finally {
             setBusy(false);
@@ -78,7 +79,8 @@ export default function ApiTokenManager() {
             <div className="p-5 space-y-3 max-w-2xl">
                 <p className="text-xs text-gray-500">
                     Lets external dashboards (e.g. Homepage) read recent alerts without logging in. Send it as the{" "}
-                    <code>X-API-Key</code> header. It only works on <code>GET /api/messages</code>.
+                    <code>X-API-Key</code> header. It only works on <code>GET /api/messages</code> and{" "}
+                    <code>GET /api/messages/stream</code>.
                 </p>
                 <div className="flex items-center gap-3">
                     <input
