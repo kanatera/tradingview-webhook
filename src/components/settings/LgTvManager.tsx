@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ScheduleRule, SpeakerGroup, DAYS, FULL_DAYS } from "@/types/settings";
+import { apiFetch } from "@/lib/api-fetch";
 
 interface LgTvManagerProps {
     onRefresh?: () => void;
@@ -41,7 +42,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
 
     const fetchTvs = async () => {
         try {
-            const res = await fetch("/api/schedules?channelType=lgtv");
+            const res = await apiFetch("/api/schedules?channelType=lgtv");
             const data = await res.json();
             setTvs(data.speakers || []);
         } catch (err) {
@@ -56,7 +57,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
         setPairing(true);
         setPairStatus(null);
         try {
-            const res = await fetch("/api/lgtv/pair", {
+            const res = await apiFetch("/api/lgtv/pair", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: newName.trim(), ip: newIp.trim() }),
@@ -80,7 +81,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
         setPairing(true);
         setPairStatus(null);
         try {
-            const res = await fetch("/api/lgtv/pair", {
+            const res = await apiFetch("/api/lgtv/pair", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name, ip }),
@@ -104,7 +105,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
         setTestResult(null);
         try {
             const message = customMessages[speakerName] || "Trade Alert: This is a test notification from Trade Alert Speaker.";
-            const res = await fetch("/api/lgtv/test", {
+            const res = await apiFetch("/api/lgtv/test", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ip, message }),
@@ -123,7 +124,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
     };
 
     const toggleRule = async (rule: ScheduleRule) => {
-        await fetch(`/api/schedules/${rule.id}`, {
+        await apiFetch(`/api/schedules/${rule.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ enabled: !rule.enabled }),
@@ -136,7 +137,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
             title: "Delete Time Schedule",
             message: "Are you sure you want to delete this schedule rule?",
             onConfirm: async () => {
-                await fetch(`/api/schedules/${ruleId}`, { method: "DELETE" });
+                await apiFetch(`/api/schedules/${ruleId}`, { method: "DELETE" });
                 await fetchTvs();
                 setConfirmAction(null);
             },
@@ -148,7 +149,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
             title: "Remove LG TV",
             message: `Are you sure you want to remove "${tv.speakerName}" and all its schedule rules?`,
             onConfirm: async () => {
-                await Promise.all(tv.rules.map((r) => fetch(`/api/schedules/${r.id}`, { method: "DELETE" })));
+                await Promise.all(tv.rules.map((r) => apiFetch(`/api/schedules/${r.id}`, { method: "DELETE" })));
                 await fetchTvs();
                 onRefresh?.();
                 setConfirmAction(null);
@@ -160,7 +161,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
         if (!scheduleModal) return;
         let res: Response;
         if (scheduleModal.mode === "add") {
-            res = await fetch("/api/schedules", {
+            res = await apiFetch("/api/schedules", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -171,7 +172,7 @@ export default function LgTvManager({ onRefresh }: LgTvManagerProps) {
                 }),
             });
         } else {
-            res = await fetch(`/api/schedules/${scheduleModal.ruleId}`, {
+            res = await apiFetch(`/api/schedules/${scheduleModal.ruleId}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(ruleForm),

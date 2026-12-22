@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PurgeStats } from "@/types/settings";
+import { apiFetch } from "@/lib/api-fetch";
 
 export default function DatabaseTools() {
     const [purgeStats, setPurgeStats] = useState<PurgeStats | null>(null);
@@ -11,7 +12,8 @@ export default function DatabaseTools() {
     const [purgeResult, setPurgeResult] = useState<string | null>(null);
 
     const fetchPurgeStats = async () => {
-        const res = await fetch("/api/messages/purge");
+        const res = await apiFetch("/api/messages/purge");
+        if (!res.ok) return;
         const data = await res.json();
         setPurgeStats(data);
     };
@@ -19,7 +21,7 @@ export default function DatabaseTools() {
     const purgeMessages = async () => {
         setPurging(true);
         try {
-            const res = await fetch(`/api/messages/purge?olderThanDays=${purgeDays}`, {
+            const res = await apiFetch(`/api/messages/purge?olderThanDays=${purgeDays}`, {
                 method: "DELETE",
             });
             const data = await res.json();

@@ -17,6 +17,7 @@ const PUBLIC_API_ROUTES: RegExp[] = [
 // Routes that also accept the read-only token (header X-API-Key), per method.
 const READ_TOKEN_ROUTES: { method: string; path: RegExp }[] = [
     { method: "GET", path: /^\/api\/messages\/?$/ },
+    { method: "GET", path: /^\/api\/messages\/stream\/?$/ },
 ];
 
 export function isPublicApiRoute(pathname: string): boolean {

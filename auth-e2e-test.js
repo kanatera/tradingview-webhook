@@ -86,7 +86,7 @@ async function main() {
     check(await status('GET', '/api/messages/stream', auth) === 200, 'GET /api/messages/stream → 200 with session');
     check(await status('GET', '/api/messages', { Cookie: 'trade_alert_session=forged' }) === 401, 'forged cookie → 401');
 
-    console.log('\n4. Read-only token works only on GET /api/messages');
+    console.log('\n4. Read-only token works only on GET /api/messages and its stream');
     const originalTokenRes = await fetch(`${BASE_URL}/api/settings/api-token`, { headers: auth });
     const originalToken = (await originalTokenRes.json()).token;
     let token = originalToken;
@@ -95,9 +95,11 @@ async function main() {
     }
     const tok = { 'X-API-Key': token };
     check(await status('GET', '/api/messages?limit=5', tok) === 200, 'GET /api/messages with token → 200');
+    check(await status('GET', '/api/messages/stream', tok) === 200, 'GET /api/messages/stream with token → 200');
+    check(await status('GET', '/api/messages/stream', { 'X-API-Key': 'wrong' }) === 401, 'GET /api/messages/stream with wrong token → 401');
     check(await status('GET', '/api/messages?limit=5', { 'X-API-Key': 'wrong' }) === 401, 'GET /api/messages with wrong token → 401');
     check(await status('GET', `/api/messages?limit=5&api_key=${token}`) === 401, 'token in query string is ignored → 401');
-    for (const [m, p] of PROTECTED.filter(([m, p]) => !(m === 'GET' && p.startsWith('/api/messages?')))) {
+    for (const [m, p] of PROTECTED.filter(([m, p]) => !(m === 'GET' && (p.startsWith('/api/messages?') || p === '/api/messages/stream')))) {
         check(await status(m, p, tok) === 401, `${m} ${p} → 401 with read token`);
     }
 

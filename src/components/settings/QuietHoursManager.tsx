@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { FULL_DAYS, type MuteWindow } from "@/types/settings";
+import { apiFetch } from "@/lib/api-fetch";
 
 // crypto.randomUUID() only exists in secure contexts (HTTPS / localhost).
 // Over plain-HTTP LAN access it's undefined, so fall back to a temporary id.
@@ -19,7 +20,7 @@ export default function QuietHoursManager() {
     const [saved, setSaved] = useState(false);
 
     const fetchWindows = async () => {
-        const res = await fetch("/api/settings/mute");
+        const res = await apiFetch("/api/settings/mute");
         const data = await res.json();
         setWindows(data.windows || []);
     };
@@ -54,7 +55,7 @@ export default function QuietHoursManager() {
     const save = async () => {
         setSaving(true);
         try {
-            const res = await fetch("/api/settings/mute", {
+            const res = await apiFetch("/api/settings/mute", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ windows }),

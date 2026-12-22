@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DiscoveredSpeaker } from "@/types/settings";
+import { apiFetch } from "@/lib/api-fetch";
 
 interface SpeakerDiscoveryProps {
     onRefresh: () => void;
@@ -17,7 +18,7 @@ export default function SpeakerDiscovery({ onRefresh }: SpeakerDiscoveryProps) {
     const discoverSpeakers = async () => {
         setDiscovering(true);
         try {
-            const res = await fetch("/api/speakers");
+            const res = await apiFetch("/api/speakers");
             const data = await res.json();
             setDiscovered(data.speakers || []);
         } catch (err) {
@@ -30,7 +31,7 @@ export default function SpeakerDiscovery({ onRefresh }: SpeakerDiscoveryProps) {
     const addSpeakerWithDefaults = async () => {
         try {
             for (let day = 0; day <= 6; day++) {
-                await fetch("/api/schedules", {
+                await apiFetch("/api/schedules", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({

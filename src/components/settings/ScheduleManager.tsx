@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ScheduleRule, SpeakerGroup, DAYS, FULL_DAYS } from "@/types/settings";
+import { apiFetch } from "@/lib/api-fetch";
 
 export default function ScheduleManager() {
     const [speakers, setSpeakers] = useState<SpeakerGroup[]>([]);
@@ -32,7 +33,8 @@ export default function ScheduleManager() {
 
     const fetchSchedules = async () => {
         try {
-            const res = await fetch("/api/schedules?channelType=chromecast");
+            const res = await apiFetch("/api/schedules?channelType=chromecast");
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setSpeakers(data.speakers);
         } catch (err) {
@@ -49,7 +51,7 @@ export default function ScheduleManager() {
             const text =
                 customMessages[speakerName] ||
                 "This is a test message from Trade Alert Speaker.";
-            const res = await fetch("/api/test-speak", {
+            const res = await apiFetch("/api/test-speak", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ speakerName, speakerIp, text }),
@@ -72,7 +74,7 @@ export default function ScheduleManager() {
     };
 
     const toggleRule = async (rule: ScheduleRule) => {
-        await fetch(`/api/schedules/${rule.id}`, {
+        await apiFetch(`/api/schedules/${rule.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ enabled: !rule.enabled }),
@@ -85,7 +87,7 @@ export default function ScheduleManager() {
             title: "Delete Time Schedule",
             message: "Are you sure you want to delete this schedule rule? This action cannot be undone.",
             onConfirm: async () => {
-                await fetch(`/api/schedules/${ruleId}`, { method: "DELETE" });
+                await apiFetch(`/api/schedules/${ruleId}`, { method: "DELETE" });
                 await fetchSchedules();
                 setConfirmAction(null);
             },
@@ -99,7 +101,7 @@ export default function ScheduleManager() {
             onConfirm: async () => {
                 await Promise.all(
                     speaker.rules.map((r) =>
-                        fetch(`/api/schedules/${r.id}`, { method: "DELETE" })
+                        apiFetch(`/api/schedules/${r.id}`, { method: "DELETE" })
                     )
                 );
                 await fetchSchedules();
@@ -112,7 +114,7 @@ export default function ScheduleManager() {
         if (!scheduleModal) return;
         let res: Response;
         if (scheduleModal.mode === "add") {
-            res = await fetch("/api/schedules", {
+            res = await apiFetch("/api/schedules", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -122,7 +124,7 @@ export default function ScheduleManager() {
                 }),
             });
         } else {
-            res = await fetch(`/api/schedules/${scheduleModal.ruleId}`, {
+            res = await apiFetch(`/api/schedules/${scheduleModal.ruleId}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(ruleForm),
